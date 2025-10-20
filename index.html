@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>选项选择</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .option { margin: 10px; padding: 10px; border: 1px solid #ccc; cursor: pointer; }
+        .disabled { background-color: #f0f0f0; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <h1>请选择一个选项：</h1>
+    <div id="options">
+        <div class="option" onclick="selectOption(1)">17.1 (1)</div>
+        <div class="option" onclick="selectOption(2)">17.2 (1)</div>
+        <div class="option" onclick="selectOption(3)">17.2 (2)</div>
+        <!-- 可以继续添加选项 -->
+    </div>
+
+    <script>
+        // 通过AJAX检查每个选项是否已被选择
+        function checkOptionStatus() {
+            fetch('/check-options')
+                .then(response => response.json())
+                .then(data => {
+                    data.options.forEach(option => {
+                        const optionDiv = document.querySelector(`.option:nth-child(${option.id})`);
+                        if (option.selected) {
+                            optionDiv.classList.add('disabled');
+                            optionDiv.onclick = null; // 禁止点击
+                        }
+                    });
+                });
+        }
+
+        // 选择某个选项
+        function selectOption(optionId) {
+            fetch('/select-option', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ id: optionId })
+            }).then(() => {
+                checkOptionStatus();  // 更新选项状态
+            });
+        }
+
+        // 页面加载时检查选项状态
+        window.onload = checkOptionStatus;
+    </script>
+</body>
+</html>
